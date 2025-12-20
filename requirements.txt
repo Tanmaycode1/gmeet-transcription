@@ -1,0 +1,18 @@
+# Audio transcription
+openai-whisper
+
+# Audio processing and recording
+pyaudio
+soundfile
+
+# Deep learning framework (required by Whisper)
+torch
+torchaudio
+
+# Speaker diarization (optional, but included in app.py)
+pyannote.audio
+
+# Additional dependencies that may be needed
+numpy
+scipy
+
