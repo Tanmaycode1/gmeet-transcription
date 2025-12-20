@@ -1,0 +1,64 @@
+# Xcode
+build/
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+*.xcworkspace/*
+!*.xcworkspace/contents.xcworkspacedata
+!*.xcworkspace/xcshareddata/
+*.xcuserstate
+*.xcuserdatad
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+
+# Audio files
+*.wav
+*.mp3
+*.m4a
+*.aac
+
+# Logs
+*.log
+log.txt
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Packages
+*.dmg
+*.pkg
+AudioCap-Package/
+dist/
+
+# Test files
+test_*.sh
+test.*
+--help
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
