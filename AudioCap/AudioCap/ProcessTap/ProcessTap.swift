@@ -184,7 +184,6 @@ final class ProcessTapRecorder {
     }
     
     private(set) var transcriptionStatus: TranscriptionStatus = .idle
-    private(set) var transcriptionLogs: [String] = []
 
     init(fileURL: URL, tap: ProcessTap) {
         self.process = tap.process
@@ -316,18 +315,12 @@ final class ProcessTapRecorder {
         
         logger.info("Triggering transcription for: \(audioFileURL.lastPathComponent, privacy: .public)")
         transcriptionStatus = .transcribing
-        transcriptionLogs = []
         
         TranscriptionService.shared.transcribe(
             audioFileURL: audioFileURL,
             onTranscribing: { [weak self] in
                 Task { @MainActor in
                     self?.transcriptionStatus = .transcribing
-                }
-            },
-            onLog: { [weak self] logMessage in
-                Task { @MainActor in
-                    self?.transcriptionLogs.append(logMessage)
                 }
             }
         ) { [weak self] transcriptURL in

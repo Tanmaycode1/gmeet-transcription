@@ -12,9 +12,7 @@ import warnings
 warnings.filterwarnings("ignore")
 os.environ['PYTHONWARNINGS'] = 'ignore::UserWarning'
 
-# Add current directory to path to import from app.py
-script_dir = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, script_dir)
+# Standalone script - no dependencies on app.py needed!
 
 def main():
     if len(sys.argv) < 2:
@@ -32,32 +30,8 @@ def main():
         sys.exit(1)
     
     try:
-        # Import TranscriptionEngine from app.py
-        # We need to handle AppKit import error since it's only needed for BrowserMonitor, not TranscriptionEngine
-        try:
-            from app import TranscriptionEngine
-        except ImportError as import_error:
-            # If it's AppKit/PyObjC that's missing, mock them since we don't need them for transcription
-            if "AppKit" in str(import_error) or "PyObjC" in str(import_error) or "objc" in str(import_error):
-                # Mock the modules that app.py imports but we don't need
-                import types
-                mock_appkit = types.ModuleType('AppKit')
-                mock_appkit.NSWorkspace = type('NSWorkspace', (), {})
-                mock_appkit.NSObject = type('NSObject', (), {})
-                sys.modules['AppKit'] = mock_appkit
-                
-                mock_pyobjc = types.ModuleType('PyObjCTools')
-                mock_apphelper = types.ModuleType('AppHelper')
-                sys.modules['PyObjCTools'] = mock_pyobjc
-                sys.modules['PyObjCTools.AppHelper'] = mock_apphelper
-                
-                mock_objc = types.ModuleType('objc')
-                sys.modules['objc'] = mock_objc
-                
-                # Now try importing again
-                from app import TranscriptionEngine
-            else:
-                raise
+        # Import whisper directly - no need for app.py!
+        import whisper
         
         # Determine output file - use same name as audio file but with .txt extension
         # For nested structure: audio.wav -> audio.txt (in same folder)
@@ -73,9 +47,7 @@ def main():
         print(f"📁 Output will be saved to: {output_file}", flush=True)
         print(f"🔧 Initializing Whisper model (base)...", flush=True)
         
-        # Create engine and load Whisper model
-        engine = TranscriptionEngine(enable_transcription=True, model_size="base", language=None)
-        import whisper
+        # Load Whisper model directly
         whisper_model = whisper.load_model("base")
         
         # Transcribe system audio (labeled as "speaker")
@@ -167,8 +139,8 @@ def main():
         sys.exit(0)
             
     except ImportError as e:
-        print(f"Error: Could not import TranscriptionEngine: {e}", file=sys.stderr)
-        print("Make sure app.py is in the same directory as this script", file=sys.stderr)
+        print(f"Error: Could not import whisper: {e}", file=sys.stderr)
+        print("Make sure openai-whisper is installed: pip install openai-whisper", file=sys.stderr)
         sys.exit(1)
     except Exception as e:
         print(f"❌ Transcription failed: {e}", file=sys.stderr)

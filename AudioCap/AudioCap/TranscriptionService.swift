@@ -1,6 +1,14 @@
 import Foundation
 import OSLog
 
+extension DateFormatter {
+    static let logFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return formatter
+    }()
+}
+
 /// Service to transcribe audio files using the Python transcription script
 @MainActor
 final class TranscriptionService {
@@ -9,7 +17,35 @@ final class TranscriptionService {
     
     static let shared = TranscriptionService()
     
+    private var logsFileURL: URL {
+        // Store logs in workspace root or home/audiocap
+        let workspaceRoot = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("audiocap")
+        return workspaceRoot.appendingPathComponent("logs.txt")
+    }
+    
     private init() {}
+    
+    private func appendToLogFile(_ message: String) {
+        let fileURL = logsFileURL
+        let directory = fileURL.deletingLastPathComponent()
+        
+        // Create directory if needed
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        
+        // Append to log file with timestamp
+        let timestamp = DateFormatter.logFormatter.string(from: Date())
+        let logLine = "[\(timestamp)] \(message)\n"
+        
+        if let fileHandle = try? FileHandle(forWritingTo: fileURL) {
+            fileHandle.seekToEndOfFile()
+            fileHandle.write(logLine.data(using: .utf8)!)
+            fileHandle.closeFile()
+        } else {
+            // File doesn't exist, create it
+            try? logLine.write(to: fileURL, atomically: true, encoding: .utf8)
+        }
+    }
     
     /// Transcribe an audio file using the Python script
     /// - Parameters:
@@ -35,9 +71,10 @@ final class TranscriptionService {
         }
         
         logger.info("Found transcription script: \(scriptURL.path)")
-        onLog("✅ Found script: \(scriptURL.lastPathComponent)")
+        onLog("1️⃣ Script found: \(scriptURL.lastPathComponent)")
+        onLog("   Path: \(scriptURL.path)")
         logger.info("Starting transcription for \(audioFileURL.lastPathComponent)")
-        onLog("🎙️ Starting transcription...")
+        onLog("📄 Audio file: \(audioFileURL.lastPathComponent)")
         
         // Notify that transcription is starting
         Task { @MainActor in
@@ -48,8 +85,7 @@ final class TranscriptionService {
         Task {
             let result = await runTranscription(
                 scriptURL: scriptURL,
-                audioFileURL: audioFileURL,
-                onLog: onLog
+                audioFileURL: audioFileURL
             )
             await MainActor.run {
                 completion(result)
@@ -103,7 +139,7 @@ final class TranscriptionService {
         return nil
     }
     
-    private func runTranscription(scriptURL: URL, audioFileURL: URL, onLog: @escaping (String) -> Void) async -> URL? {
+    private func runTranscription(scriptURL: URL, audioFileURL: URL) async -> URL? {
         return await withCheckedContinuation { continuation in
             let process = Process()
             
@@ -114,10 +150,10 @@ final class TranscriptionService {
             // Use venv python if available, otherwise system python
             if FileManager.default.fileExists(atPath: venvPython.path) {
                 process.executableURL = venvPython
-                onLog("🐍 Using venv: \(venvPython.path)")
+                appendToLogFile("🐍 Using venv Python: \(venvPython.path)")
             } else {
                 process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-                onLog("⚠️ venv not found, using system python")
+                appendToLogFile("⚠️ venv not found, using system Python")
             }
             
             // Direct call to transcribe_audio.py script
@@ -132,29 +168,67 @@ final class TranscriptionService {
             process.standardOutput = pipe
             process.standardError = pipe
             
-            // Monitor output for status updates
+            // Monitor output for status updates - REAL-TIME LOGGING
             let fileHandle = pipe.fileHandleForReading
-            var outputBuffer = Data()
+            var lineBuffer = ""
             
             fileHandle.readabilityHandler = { handle in
                 let data = handle.availableData
                 if data.isEmpty { return }
                 
-                outputBuffer.append(data)
-                // Output monitoring removed - no diarization status to track
+                // Convert data to string
+                if let newText = String(data: data, encoding: .utf8) {
+                    lineBuffer += newText
+                    
+                    // Process complete lines
+                    let lines = lineBuffer.components(separatedBy: .newlines)
+                    // Keep the last incomplete line in buffer
+                    lineBuffer = lines.last ?? ""
+                    
+                    // Append each complete line to log file
+                    for line in lines.dropLast() {
+                        let trimmed = line.trimmingCharacters(in: .whitespaces)
+                        if !trimmed.isEmpty {
+                            Task { @MainActor in
+                                self.appendToLogFile(trimmed)
+                            }
+                        }
+                    }
+                }
             }
             
-            process.terminationHandler = { process in
+            process.terminationHandler = { [weak self] process in
+                guard let self = self else { return }
                 fileHandle.readabilityHandler = nil
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                let output = String(data: data, encoding: .utf8) ?? ""
+                
+                // Read any remaining data
+                let remainingData = pipe.fileHandleForReading.readDataToEndOfFile()
+                if let remainingText = String(data: remainingData, encoding: .utf8), !remainingText.isEmpty {
+                    let lines = remainingText.components(separatedBy: .newlines)
+                    for line in lines {
+                        let trimmed = line.trimmingCharacters(in: .whitespaces)
+                        if !trimmed.isEmpty {
+                            Task { @MainActor in
+                                self.appendToLogFile(trimmed)
+                            }
+                        }
+                    }
+                }
+                
+                let output = String(data: remainingData, encoding: .utf8) ?? ""
                 
                 if process.terminationStatus == 0 {
+                    Task { @MainActor in
+                        self.appendToLogFile("3️⃣ ✅ Transcription SUCCESS!")
+                    }
                     // Save transcript in same folder as audio file
                     // For nested structure: meet_id/date_time/audio.wav -> meet_id/date_time/audio.txt
                     let transcriptURL = audioFileURL.deletingPathExtension().appendingPathExtension("txt")
                     
                     if FileManager.default.fileExists(atPath: transcriptURL.path) {
+                        Task { @MainActor in
+                            self.appendToLogFile("📄 Transcript saved: \(transcriptURL.lastPathComponent)")
+                        }
                         self.logger.info("Transcription completed: \(transcriptURL.lastPathComponent)")
                         continuation.resume(returning: transcriptURL)
                     } else {
@@ -179,10 +253,22 @@ final class TranscriptionService {
                     }
                 } else {
                     // Log detailed error information
+                    Task { @MainActor in
+                        self.appendToLogFile("3️⃣ ❌ Transcription FAILED!")
+                        self.appendToLogFile("   Exit code: \(process.terminationStatus)")
+                    }
+                    
                     let errorLines = output.components(separatedBy: .newlines).filter { !$0.isEmpty }
                     let errorPreview = errorLines.prefix(10).joined(separator: "\n")
                     self.logger.error("Transcription failed with status \(process.terminationStatus)")
                     self.logger.error("Error output: \(errorPreview, privacy: .public)")
+                    
+                    // Append error lines to log file
+                    for line in errorLines.prefix(10) {
+                        Task { @MainActor in
+                            self.appendToLogFile("   ERROR: \(line)")
+                        }
+                    }
                     
                     // Print full error to console for debugging
                     print("=== Transcription Error ===")
@@ -197,12 +283,14 @@ final class TranscriptionService {
             
             do {
                 let cmd = "\(process.executableURL?.lastPathComponent ?? "python3") \(process.arguments?.joined(separator: " ") ?? "")"
-                onLog("🚀 Running: \(cmd)")
+                appendToLogFile("2️⃣ Execution started")
+                appendToLogFile("   Command: \(cmd)")
+                appendToLogFile("   Waiting for Python output...")
                 try process.run()
             } catch {
-                let errorMsg = "❌ Failed to start: \(error.localizedDescription)"
+                let errorMsg = "❌ Failed to start process: \(error.localizedDescription)"
                 logger.error("Failed to start transcription process: \(error.localizedDescription)")
-                onLog(errorMsg)
+                appendToLogFile(errorMsg)
                 continuation.resume(returning: nil)
             }
         }

@@ -57,6 +57,11 @@ struct RootView: View {
                 .tabItem {
                     Label("Recordings", systemImage: "folder.fill")
                 }
+            
+            LogsView()
+                .tabItem {
+                    Label("Logs", systemImage: "doc.text")
+                }
         }
     }
 }

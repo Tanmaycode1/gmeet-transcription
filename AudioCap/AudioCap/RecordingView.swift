@@ -49,31 +49,15 @@ struct RecordingView: View {
                     
                     // Transcription status
                     if case .transcribing = recorder.transcriptionStatus {
-                        Divider()
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                ProgressView()
-                                    .scaleEffect(0.7)
-                                Text("Transcribing...")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            
-                            // Show logs
-                            if !recorder.transcriptionLogs.isEmpty {
-                                ScrollView {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        ForEach(recorder.transcriptionLogs.suffix(5), id: \.self) { log in
-                                            Text(log)
-                                                .font(.system(size: 9, design: .monospaced))
-                                                .foregroundStyle(.secondary)
-                                                .lineLimit(1)
-                                        }
-                                    }
-                                }
-                                .frame(maxHeight: 60)
-                            }
+                        HStack {
+                            ProgressView()
+                                .scaleEffect(0.7)
+                            Text("Transcribing...")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text("(Check Logs tab for details)")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
                         }
                     } else if case .completed(let transcriptURL) = recorder.transcriptionStatus, let transcriptURL = transcriptURL {
                         HStack {
@@ -101,42 +85,14 @@ struct RecordingView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             
-                            // Show error logs
-                            if !recorder.transcriptionLogs.isEmpty {
-                                ScrollView {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        ForEach(recorder.transcriptionLogs.suffix(10), id: \.self) { log in
-                                            Text(log)
-                                                .font(.system(size: 9, design: .monospaced))
-                                                .foregroundStyle(.secondary)
-                                                .textSelection(.enabled)
-                                        }
-                                    }
-                                }
-                                .frame(maxHeight: 100)
-                                .background(Color.black.opacity(0.05))
-                                .cornerRadius(4)
-                            }
+                            Text("Check Logs tab for details")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
                             
                             HStack(spacing: 8) {
                                 Button("Retry Transcription") {
                                     Task {
                                         await recorder.triggerTranscription(for: lastRecordingURL)
-                                    }
-                                }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                                
-                                Button("Open Console") {
-                                    // Open Console.app to view logs
-                                    if let consoleURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Console") {
-                                        NSWorkspace.shared.open(consoleURL)
-                                    } else {
-                                        // Fallback: try to open Console.app directly
-                                        let consolePath = "/System/Applications/Utilities/Console.app"
-                                        if FileManager.default.fileExists(atPath: consolePath) {
-                                            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: consolePath), configuration: .init())
-                                        }
                                     }
                                 }
                                 .buttonStyle(.bordered)

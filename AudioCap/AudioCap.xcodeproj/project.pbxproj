@@ -18,6 +18,7 @@
 		F43172A22BF7BF1400D918A3 /* GoogleMeetMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43172A12BF7BF1400D918A3 /* GoogleMeetMonitor.swift */; };
 		F43172A32BF7BF1500D918A3 /* TranscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43172A22BF7BF1500D918A3 /* TranscriptionService.swift */; };
 		F43172A42BF7BF1600D918A3 /* MeetListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43172A32BF7BF1600D918A3 /* MeetListView.swift */; };
+		F43172A52BF7BF1700D918A3 /* LogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43172A42BF7BF1700D918A3 /* LogsView.swift */; };
 		F47AD9422BF5B61E005B75AC /* AudioCapApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47AD9412BF5B61E005B75AC /* AudioCapApp.swift */; };
 		F47AD9442BF5B61E005B75AC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47AD9432BF5B61E005B75AC /* RootView.swift */; };
 		F47AD9462BF5B61F005B75AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F47AD9452BF5B61F005B75AC /* Assets.xcassets */; };
@@ -38,6 +39,7 @@
 		F43172A12BF7BF1400D918A3 /* GoogleMeetMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleMeetMonitor.swift; sourceTree = "<group>"; };
 		F43172A22BF7BF1500D918A3 /* TranscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionService.swift; sourceTree = "<group>"; };
 		F43172A32BF7BF1600D918A3 /* MeetListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetListView.swift; sourceTree = "<group>"; };
+		F43172A42BF7BF1700D918A3 /* LogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsView.swift; sourceTree = "<group>"; };
 		F47AD93E2BF5B61E005B75AC /* AudioCap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AudioCap.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F47AD9412BF5B61E005B75AC /* AudioCapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCapApp.swift; sourceTree = "<group>"; };
 		F47AD9432BF5B61E005B75AC /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -106,6 +108,7 @@
 				F43172A12BF7BF1400D918A3 /* GoogleMeetMonitor.swift */,
 				F43172A22BF7BF1500D918A3 /* TranscriptionService.swift */,
 				F43172A32BF7BF1600D918A3 /* MeetListView.swift */,
+				F43172A42BF7BF1700D918A3 /* LogsView.swift */,
 				F431728E2BF691D900D918A3 /* Info.plist */,
 				F47AD9452BF5B61F005B75AC /* Assets.xcassets */,
 				F47AD94A2BF5B61F005B75AC /* AudioCap.entitlements */,
@@ -203,6 +206,7 @@
 				F43172A22BF7BF1400D918A3 /* GoogleMeetMonitor.swift in Sources */,
 				F43172A32BF7BF1500D918A3 /* TranscriptionService.swift in Sources */,
 				F43172A42BF7BF1600D918A3 /* MeetListView.swift in Sources */,
+				F43172A52BF7BF1700D918A3 /* LogsView.swift in Sources */,
 				F43172962BF787C300D918A3 /* CoreAudioUtils.swift in Sources */,
 				F431729C2BF7B66A00D918A3 /* FileProxyView.swift in Sources */,
 			);
